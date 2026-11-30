@@ -35,7 +35,7 @@ resource "azurerm_virtual_machine_extension" "iis_script" {
   settings = jsonencode(
     {
       commandToExecute = "powershell.exe -NoProfile -EncodedCommand ${textencodebase64(
-        file("${path.module}/../customscript.ps1"),
+        file("${path.module}/./customscript.ps1"),
         "UTF-16LE"
       )}"
     }
