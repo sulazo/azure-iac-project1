@@ -3,5 +3,8 @@ variable "location" {
 
 }
 variable "region" {
- default = "EastUS"
+  default = "EastUS"
+}
+variable "password" {
+  description = "enter pw"
 }
