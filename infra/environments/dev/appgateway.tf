@@ -6,6 +6,7 @@ resource "azurerm_public_ip" "agw_ip" {
   location            = var.location
   allocation_method   = "Static"
   sku                 = "Standard"
+  domain_name_label = "shola-inventory-dev"
 }
 
 ###########################################################APP Gate Way 
