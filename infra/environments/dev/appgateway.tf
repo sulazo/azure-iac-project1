@@ -6,10 +6,10 @@ resource "azurerm_public_ip" "agw_ip" {
   location            = var.location
   allocation_method   = "Static"
   sku                 = "Standard"
-  domain_name_label = "shola-inventory-dev"
+  domain_name_label   = "shola-inventory-dev"
 }
 
-###########################################################APP Gate Way 
+#################################################APP GatWay 
 
 resource "azurerm_application_gateway" "agw" {
   name                = "agw-inventory-dev"
@@ -32,15 +32,26 @@ resource "azurerm_application_gateway" "agw" {
     name = "port-80-frontend"
     port = 80
   }
+  frontend_port {
+    name = "port-443-front-end"
+    port = 443
+  }
+  # Load the lab certificate for the HTTPS listener.
+  ssl_certificate {
+    name     = "inventory-lab-cert"
+    data     = filebase64("${path.module}/certs/inventory.pfx")
+    password = var.appgw_pfx_password
+  }
 
   frontend_ip_configuration {
-    name                 = "port-80-frontend-config"
+    name                 = "public-frontend"
     public_ip_address_id = azurerm_public_ip.agw_ip.id
   }
-  #####################################back end setting s
+  #####################################Backend setting s
   backend_address_pool {
+     
     name         = "iis-pool"
-    ip_addresses = [azurerm_windows_virtual_machine.vm_indev01.private_ip_address]
+    ip_addresses = [for vm   in azurerm_windows_virtual_machine.vm_iis:vm.private_ip_address ]
   }
 
   backend_http_settings {
@@ -63,27 +74,51 @@ resource "azurerm_application_gateway" "agw" {
       status_code = ["200"]
     }
   }
-  #####################routing Rule
+  #####################routing Rule for port 80 
   http_listener {
     name                           = "inventory-http-listener"
-    frontend_ip_configuration_name = "port-80-frontend-config"
+    frontend_ip_configuration_name = "public-frontend"
     frontend_port_name             = "port-80-frontend"
     protocol                       = "Http"
   }
 
+  http_listener {
+    name                           = "inventory-https-listener"
+    frontend_ip_configuration_name = "public-frontend"
+    frontend_port_name             = "port-443-front-end"
+    protocol                       = "Https"
+    ssl_certificate_name = "inventory-lab-cert"
+  }
+
+  # Forward HTTP requests to IIS.
   request_routing_rule {
-    name                       = "request_routing_rule_name"
+    name                       = "inventory-http-route"
     priority                   = 9
     rule_type                  = "Basic"
     http_listener_name         = "inventory-http-listener"
     backend_address_pool_name  = "iis-pool"
     backend_http_settings_name = "iis-http-setting"
   }
+
+  request_routing_rule {
+    http_listener_name         = "inventory-https-listener"
+    name                       = "inventory-https-route"
+    backend_address_pool_name  = "iis-pool"
+    backend_http_settings_name = "iis-http-setting"
+    priority                   = 10
+    rule_type                  = "Basic"
+
+  }
+
+
+
+
 }
+# Terminate TLS at the gateway, then forward to the same IIS backend.
 
 output "app_gw_pip" {
-  value =azurerm_public_ip.agw_ip.ip_address
-  
+  value = azurerm_public_ip.agw_ip.ip_address
+
 }
 # Gateway public IP
 # Gateway subnet and SKU

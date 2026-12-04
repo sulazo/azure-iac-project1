@@ -44,15 +44,16 @@ resource "azurerm_public_ip" "vm_pip" {
 }
 
 resource "azurerm_network_interface" "vm_nic" {
-  name                = "vm_nic"
-  location            = "eastus"
+  for_each = local.vm_instances
+  name                = each.key
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg-inventory-dev.name
 
   ip_configuration {
     name                          = "testconfiguration1"
     subnet_id                     = azurerm_subnet.snet-iis.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.vm_pip.id
+    # public_ip_address_id          = azurerm_public_ip.vm_pip.id
   }
 }
 
@@ -110,19 +111,19 @@ resource "azurerm_network_security_rule" "nsg_allowHttp" {
 
 
 ###########################################################NSG Rules https
-resource "azurerm_network_security_rule" "nsg_allow-Https" {
-  name                        = "AllowHttps"
-  priority                    = 120
-  direction                   = "Inbound"
-  access                      = "Allow"
-  protocol                    = "Tcp"
-  source_port_range           = "*"
-  destination_port_range      = "443"
-  source_address_prefix       = "100.1.108.110/32"
-  destination_address_prefix  = "*"
-  resource_group_name         = azurerm_resource_group.rg-inventory-dev.name
-  network_security_group_name = azurerm_network_security_group.nsg-inventory-dev-iis.name
+# resource "azurerm_network_security_rule" "nsg_allow-Https" {
+#   name                        = "AllowHttps"
+#   priority                    = 120
+#   direction                   = "Inbound"
+#   access                      = "Allow"
+#   protocol                    = "Tcp"
+#   source_port_range           = "*"
+#   destination_port_range      = "443"
+#   source_address_prefix       = "100.1.108.110/32"
+#   destination_address_prefix  = "*"
+#   resource_group_name         = azurerm_resource_group.rg-inventory-dev.name
+#   network_security_group_name = azurerm_network_security_group.nsg-inventory-dev-iis.name
 
-}
+# }
 
 
