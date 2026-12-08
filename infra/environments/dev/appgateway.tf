@@ -49,9 +49,9 @@ resource "azurerm_application_gateway" "agw" {
   }
   #####################################Backend setting s
   backend_address_pool {
-     
+
     name         = "iis-pool"
-    ip_addresses = [for vm   in azurerm_windows_virtual_machine.vm_iis:vm.private_ip_address ]
+    ip_addresses = [for vm in azurerm_windows_virtual_machine.vm_iis : vm.private_ip_address]
   }
 
   backend_http_settings {
@@ -87,7 +87,7 @@ resource "azurerm_application_gateway" "agw" {
     frontend_ip_configuration_name = "public-frontend"
     frontend_port_name             = "port-443-front-end"
     protocol                       = "Https"
-    ssl_certificate_name = "inventory-lab-cert"
+    ssl_certificate_name           = "inventory-lab-cert"
   }
 
   # Forward HTTP requests to IIS.

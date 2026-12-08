@@ -35,16 +35,16 @@ resource "azurerm_subnet" "agwsubnet" {
 
 ############################### PIP
 
-resource "azurerm_public_ip" "vm_pip" {
-  name                = "vm_pip"
-  resource_group_name = azurerm_resource_group.rg-inventory-dev.name
-  location            = var.location
-  allocation_method   = "Static"
-  tags                = local.common_tags
-}
+# resource "azurerm_public_ip" "vm_pip" {
+#   name                = "vm_pip"
+#   resource_group_name = azurerm_resource_group.rg-inventory-dev.name
+#   location            = var.location
+#   allocation_method   = "Static"
+#   tags                = local.common_tags
+# }
 
 resource "azurerm_network_interface" "vm_nic" {
-  for_each = local.vm_instances
+  for_each            = local.vm_instances
   name                = each.key
   location            = var.location
   resource_group_name = azurerm_resource_group.rg-inventory-dev.name
@@ -107,6 +107,13 @@ resource "azurerm_network_security_rule" "nsg_allowHttp" {
   resource_group_name         = azurerm_resource_group.rg-inventory-dev.name
   network_security_group_name = azurerm_network_security_group.nsg-inventory-dev-iis.name
 
+}
+
+resource "azurerm_virtual_network_peering" "inventory_to_hub" {
+  name                 = "peer-inventory-to-hub"
+  resource_group_name  = azurerm_resource_group.rg-inventory-dev.name
+  virtual_network_name = azurerm_virtual_network.vnet-inventory-dev.name
+  remote_virtual_network_id = azurerm_virtual_network.hub_vnet.id
 }
 
 

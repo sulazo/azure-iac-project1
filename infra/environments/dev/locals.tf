@@ -6,8 +6,8 @@ locals {
     Project     = "platform-engineer-bootcamp"
 
   }
-  vm_instances={
-    vm1="vm-inv-dev-01"
-    vm2="vm-inv-dev-02"
+  vm_instances = {
+    vm1 = "vm-inv-dev-01"
+    vm2 = "vm-inv-dev-02"
   }
 }
